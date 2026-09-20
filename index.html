@@ -84,7 +84,7 @@ function calculate(gallons,price,limit,location) {
   const rate=capped?cap:(p*1000000n+g/2n)/g;
   const actual=(p*1000000n+g/2n)/g;
   const gallonsText=(g/1000000n).toString()+((g%1000000n)?'.'+(g%1000000n).toString().padStart(6,'0').replace(/0+$/,''):'');
-  return {cents,rate,actual,capped,difference:p-cents,comment:gallonsText+' Gallons @ '+money(rate)+' Per Gallon'};
+  return {cents,rate,actual,capped,difference:p-cents,comment:gallonsText+' Gallons @ '+money(rate)+' Per Gallon'+(location==='KBJC'?'\nFull amount reimbursed because KBJC Self Serve':'')};
 }
 let result=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
