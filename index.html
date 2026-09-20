@@ -56,7 +56,7 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <div id="amount" class="amount">$—</div>
 <p id="status" class="status">Enter gallons and price per gallon to calculate.</p>
 <dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Calculated receipt total</dt><dd id="receipt-total">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Not reimbursed</dt><dd id="difference">—</dd></div></dl>
-<label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X Gallons @ $X.XX Per Gallon" aria-label="Reimbursement comment"></textarea>
+<label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X Gallons @ $X.XX = $X.XX Total" aria-label="Reimbursement comment"></textarea>
 
 </section>
 </div>
@@ -85,7 +85,7 @@ function calculate(gallons,price,limit,location) {
   const cents=(g*rate+500000n)/1000000n;
   const actual=p;
   const gallonsText=(g/1000000n).toString()+((g%1000000n)?'.'+(g%1000000n).toString().padStart(6,'0').replace(/0+$/,''):'');
-  return {cents,total,rate,actual,capped,difference:total-cents,comment:gallonsText+' Gallons @ '+money(rate)+' Per Gallon'+(location==='KBJC'?'\nFull amount reimbursed because KBJC Self Serve':'')};
+  return {cents,total,rate,actual,capped,difference:total-cents,comment:gallonsText+' Gallons @ '+money(rate)+' = '+money(cents)+' Total'+(location==='KBJC'?'\nFull amount reimbursed because KBJC Self Serve':'')};
 }
 let result=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
