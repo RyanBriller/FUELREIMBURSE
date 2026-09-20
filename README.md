@@ -7,7 +7,7 @@ A standalone fuel reimbursement calculator built with HTML, CSS, and JavaScript.
 Open `index.html` in a browser. No installation or server is required.
 
 1. Select **KBJC** or **OTHER** for each receipt.
-2. Enter total gallons and the total receipt price.
+2. Enter total gallons and the price per gallon. The receipt total is calculated automatically.
 3. For OTHER, adjust the maximum reimbursement per gallon if needed (default: $6.50).
 4. Use the sticky buttons at the top to copy the reimbursement amount or comment.
 5. Click **Next receipt** to clear the receipt and location while keeping the per-gallon limit.
@@ -19,5 +19,7 @@ Open `index.html` in a browser. No installation or server is required.
 - No location is selected by default. A location is required before calculating or copying.
 - Comments use `X Gallons @ $X.XX Per Gallon`.
 - Totals are rounded to cents using fixed-point arithmetic. Displayed rates are rounded to two decimals without affecting the total calculation.
+
+Copy amount returns a number with two decimal places and no dollar sign.
 
 All calculations run locally in your browser.
