@@ -9,7 +9,7 @@ Open `index.html` in a browser. No installation or server is required.
 1. Select **KBJC** or **OTHER** for each receipt.
 2. Enter total gallons and the total receipt price.
 3. For OTHER, adjust the maximum reimbursement per gallon if needed (default: $6.50).
-4. Copy the reimbursement amount, comment, or both.
+4. Use the sticky buttons at the top to copy the reimbursement amount or comment.
 5. Click **Next receipt** to clear the receipt and location while keeping the per-gallon limit.
 
 ## Reimbursement rules

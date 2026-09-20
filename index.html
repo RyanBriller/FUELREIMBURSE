@@ -7,11 +7,12 @@
 <meta name="description" content="Calculate and copy fuel reimbursements with an adjustable per-gallon limit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23132e43'/%3E%3Ctext x='8' y='24' fill='%23b6f063' font-size='24' font-family='Arial' font-weight='bold'%3EF%3C/text%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:16px;color:#222;background:#fff;margin:24px auto;padding:0 16px;max-width:580px}h1{font-size:24px;margin:0 0 24px}h2{font-size:18px;margin:0 0 16px}fieldset{border:0;padding:0;margin:0 0 18px}legend,label{display:block;margin-bottom:7px;font-weight:bold}.locations{display:flex;gap:24px}.location{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0}.field{margin-bottom:16px}.input-wrap{position:relative}.prefix,.suffix{position:absolute;top:50%;transform:translateY(-50%);color:#555}.prefix{left:10px}.suffix{right:10px}input[type=text],textarea{font:inherit;width:100%;padding:10px;border:1px solid #999;border-radius:3px}input.with-prefix{padding-left:25px}input.with-suffix{padding-right:70px}input:disabled{background:#eee;color:#666}.limit{border:1px solid #999;padding:12px;margin:20px 0}.hint,.status,.note,.feedback{font-size:14px;line-height:1.5;color:#555}.hint{margin:8px 0 0}.result{border-top:1px solid #bbb;padding-top:20px}.amount{font-size:28px;font-weight:bold;overflow-wrap:anywhere}.status{margin:8px 0 12px}.breakdown{margin:0 0 18px}.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:8px 0}.row dd{margin:0}textarea{min-height:70px;resize:vertical}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-size:14px;padding:9px 12px;border:1px solid #888;border-radius:3px;background:#eee;color:#222;cursor:pointer}button:hover:not(:disabled){background:#ddd}button:disabled{opacity:.45;cursor:default}input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid #2670bd;outline-offset:2px}.error{color:#a00;font-size:14px;line-height:1.5}.error:empty{display:none}footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}footer button{white-space:nowrap}.note{margin-top:20px}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:16px;color:#222;background:#fff;margin:24px auto;padding:0 16px;max-width:580px}h1{font-size:24px;margin:0 0 24px}h2{font-size:18px;margin:0 0 16px}fieldset{border:0;padding:0;margin:0 0 18px}legend,label{display:block;margin-bottom:7px;font-weight:bold}.locations{display:flex;gap:24px}.location{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0}.field{margin-bottom:16px}.input-wrap{position:relative}.prefix,.suffix{position:absolute;top:50%;transform:translateY(-50%);color:#555}.prefix{left:10px}.suffix{right:10px}input[type=text],textarea{font:inherit;width:100%;padding:10px;border:1px solid #999;border-radius:3px}input.with-prefix{padding-left:25px}input.with-suffix{padding-right:70px}input:disabled{background:#eee;color:#666}.limit{border:1px solid #999;padding:12px;margin:20px 0}.hint,.status,.note,.feedback{font-size:14px;line-height:1.5;color:#555}.hint{margin:8px 0 0}.result{border-top:1px solid #bbb;padding-top:20px}.amount{font-size:28px;font-weight:bold;overflow-wrap:anywhere}.status{margin:8px 0 12px}.breakdown{margin:0 0 18px}.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:8px 0}.row dd{margin:0}textarea{min-height:70px;resize:vertical}.buttons{position:sticky;top:0;z-index:10;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;margin-bottom:20px;background:#fff;border-bottom:1px solid #bbb}button{font:inherit;font-size:14px;padding:9px 12px;border:1px solid #888;border-radius:3px;background:#eee;color:#222;cursor:pointer}button:hover:not(:disabled){background:#ddd}button:disabled{opacity:.45;cursor:default}input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid #2670bd;outline-offset:2px}.error{color:#a00;font-size:14px;line-height:1.5}.error:empty{display:none}footer{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px}footer button{white-space:nowrap}.note{margin-top:20px}
 </style>
 </head>
 <body>
 <main>
+<div class="buttons" role="group" aria-label="Copy reimbursement"><button id="copy-amount" disabled>Copy amount</button><button id="copy-comment" disabled>Copy comment</button></div>
 <header><h1>Fuel reimbursement</h1></header>
 <div class="layout">
 <section class="entry" aria-label="Receipt details">
@@ -28,7 +29,7 @@
 <p id="status" class="status">Enter gallons and receipt price to calculate.</p>
 <dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Above reimbursement limit</dt><dd id="difference">—</dd></div></dl>
 <label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X Gallons @ $X.XX Per Gallon" aria-label="Reimbursement comment"></textarea>
-<div class="buttons"><button id="copy-amount" disabled>Copy amount</button><button id="copy-comment" disabled>Copy comment</button><button id="copy-both" class="primary" disabled>Copy amount + comment</button></div>
+
 </section>
 </div>
 <footer><p id="feedback" class="feedback" role="status" aria-live="polite">Ready for your first receipt.</p><button id="next">Next receipt ↻</button></footer>
@@ -78,12 +79,12 @@ function update() {
   $('difference').textContent=result?money(result.difference):'—';
   $('comment').value=result?result.comment:'';
   $('status').textContent=result?(location==='KBJC'?'KBJC — full receipt amount reimbursed.':result.capped?'Per-gallon limit applied.':'Full receipt amount reimbursed.'):(!location?'Select KBJC or OTHER to calculate.':errors.length?'Check the receipt details to calculate.':'Enter gallons and receipt price to calculate.');
-  for(const id of ['copy-amount','copy-comment','copy-both']) $(id).disabled=!result;
+  for(const id of ['copy-amount','copy-comment']) $(id).disabled=!result;
   $('feedback').textContent='';
 }
 async function copy(kind) {
   if(!result) return;
-  const text=kind==='amount'?money(result.cents):kind==='comment'?result.comment:money(result.cents)+'\n'+result.comment;
+  const text=kind==='amount'?money(result.cents):result.comment;
   try {
     try { if(!navigator.clipboard) throw new Error('Clipboard unavailable'); await navigator.clipboard.writeText(text); }
     catch {
@@ -91,14 +92,14 @@ async function copy(kind) {
       let copied=false;try {copied=document.execCommand('copy');}finally{helper.remove();}
       if(!copied) throw new Error('Copy unavailable');
     }
-    $('feedback').textContent=kind==='both'?'Amount and comment copied.':kind==='amount'?'Amount copied.':'Comment copied.';
+    $('feedback').textContent=kind==='amount'?'Amount copied.':'Comment copied.';
   } catch { $('feedback').textContent='Copy unavailable in this browser. Select and copy the amount or comment manually.'; }
 }
 for(const id of ['gallons','price','limit']) $(id).addEventListener('input',update);
 document.querySelectorAll('input[name="location"]').forEach(input=>input.addEventListener('change',update));
-for(const kind of ['amount','comment','both']) $('copy-'+kind).addEventListener('click',()=>copy(kind));
+for(const kind of ['amount','comment']) $('copy-'+kind).addEventListener('click',()=>copy(kind));
 $('next').addEventListener('click',()=>{ $('gallons').value='';$('price').value='';document.querySelectorAll('input[name="location"]').forEach(input=>input.checked=false);update();$('feedback').textContent='New receipt. Select a location. Per-gallon limit kept.';$('gallons').focus(); });
-for(const [from,to] of [['gallons','price'],['price','copy-both']]) $(from).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$(to).focus();}});
+for(const [from,to] of [['gallons','price'],['price','copy-amount']]) $(from).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$(to).focus();}});
 update();
 </script>
 </body>
