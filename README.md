@@ -17,8 +17,8 @@ Open `index.html` in a browser. No installation or server is required.
 - **KBJC:** Reimburse the full receipt amount.
 - **OTHER:** Reimburse the lesser of the receipt amount or gallons multiplied by the per-gallon limit.
 - No location is selected by default. A location is required before calculating or copying.
-- Comments use `X Gallons @ $X.XX = $X.XX Total`.
-- Totals are rounded to cents using fixed-point arithmetic. Displayed and copied rates retain up to three decimal places without rounding before the total calculation.
+- Comments use `X.XXX Gallons @ $X.XXX = $X.XX Total`.
+- Totals are rounded to cents using fixed-point arithmetic. Displayed rates and comments show three decimal places. Totals and copied amounts round to the nearest cent (for example, 360.479 becomes 360.48).
 
 Copy amount returns a number with two decimal places and no dollar sign.
 
