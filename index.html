@@ -47,6 +47,7 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <div id="receipt-inputs" hidden>
 <div class="field"><label for="gallons">Total gallons</label><div class="input-wrap"><input id="gallons" class="with-suffix" type="text" inputmode="decimal" placeholder="0.000" autocomplete="off" aria-describedby="error"><span class="suffix">gal</span></div></div>
 <div class="field"><label for="price">Price per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="price" class="with-prefix with-suffix" type="text" inputmode="decimal" placeholder="0.000000" autocomplete="off" aria-describedby="error"><span class="suffix">/ gal</span></div></div>
+<div class="field"><label for="fee">Card-processing fee <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><span class="prefix">$</span><input id="fee" class="with-prefix" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="fee-help error"></div><p id="fee-help" class="hint">Enter the total fee, not a per-gallon fee. OTHER remains subject to the per-gallon reimbursement limit.</p></div>
 <div class="limit"><label for="limit">Max reimbursement per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="limit" class="with-prefix with-suffix" type="text" inputmode="decimal" value="7.25" autocomplete="off" aria-describedby="limit-help error"><span class="suffix">/ gal</span></div><p id="limit-help" class="hint">KBJC is reimbursed in full. This limit applies only to OTHER.</p></div>
 <p id="error" class="error" role="status"></p>
 </div>
@@ -55,13 +56,13 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <h2 class="eyebrow">Total reimbursement</h2>
 <div id="amount" class="amount">$—</div>
 <p id="status" class="status">Enter gallons and price per gallon to calculate.</p>
-<dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Calculated receipt total</dt><dd id="receipt-total">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Not reimbursed</dt><dd id="difference">—</dd></div></dl>
+<dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Calculated receipt total</dt><dd id="receipt-total">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Effective reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Not reimbursed</dt><dd id="difference">—</dd></div></dl>
 <label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X.XXX Gallons @ $X.XXX = $X.XX Total" aria-label="Reimbursement comment"></textarea>
 
 </section>
 </div>
 <footer><p id="feedback" class="feedback" role="status" aria-live="polite">Ready for your first receipt.</p><button id="next">Next receipt</button></footer>
-<p class="note">KBJC: full receipt amount. OTHER: receipt amount or limit × gallons, whichever is lower. Totals are rounded to the nearest cent; per-gallon rates retain up to six decimals.</p>
+<p class="note">KBJC: full receipt amount. OTHER: fuel plus fees or limit × gallons, whichever is lower. Totals are rounded to the nearest cent; per-gallon rates retain up to six decimals.</p>
 </main>
 <script>
 'use strict';
@@ -79,18 +80,26 @@ function rateMoney(micros) {
   const fraction=(micros%1000000n).toString().padStart(6,'0').replace(/0+$/,'').padEnd(3,'0');
   return '$'+(micros/1000000n).toString()+'.'+fraction;
 }
-function calculate(gallons,price,limit,location) {
+function calculate(gallons,price,limit,location,fee='') {
   if(location!=='KBJC'&&location!=='OTHER') return null;
   const g=parseDecimal(gallons,3), p=parseDecimal(price,6), capCents=parseDecimal(limit,2);
+  const feeCents=fee.trim()===''?0n:parseDecimal(fee,2);
   const cap=capCents===null?null:capCents*10000n;
-  if(g===null||g<=0n||p===null||(location!=='KBJC'&&cap===null)) return null;
-  const capped=location!=='KBJC'&&p>cap;
-  const rate=capped?cap:p;
-  const total=(g*p+5000000n)/10000000n;
-  const cents=(g*rate+5000000n)/10000000n;
+  if(g===null||g<=0n||p===null||feeCents===null||(location!=='KBJC'&&cap===null)) return null;
+  // All raw totals use 1/10,000,000 cent units; round only final currency amounts.
+  const rawTotal=g*p+feeCents*10000000n;
+  const capped=location!=='KBJC'&&rawTotal>g*cap;
+  const rawPaid=capped?g*cap:rawTotal;
+  const rate=capped?cap:(rawTotal+g/2n)/g;
+  const total=(rawTotal+5000000n)/10000000n;
+  const cents=(rawPaid+5000000n)/10000000n;
   const actual=p;
   const gallonsText=(g/1000n).toString()+'.'+(g%1000n).toString().padStart(3,'0');
-  return {cents,total,rate,actual,capped,difference:total-cents,comment:gallonsText+' Gallons @ '+rateMoney(rate)+' = '+money(cents)+' Total'+(location==='KBJC'?'\nFull amount reimbursed because KBJC Self Serve':'')};
+  let comment=feeCents>0n
+    ?gallonsText+' Gallons @ '+rateMoney(p)+' + '+money(feeCents)+' Card Processing Fee = '+money(total)+' Receipt Total\n'+money(cents)+' Reimbursed'+(capped?' (limited to '+rateMoney(cap)+' per gallon)':'')
+    :gallonsText+' Gallons @ '+rateMoney(rate)+' = '+money(cents)+' Total';
+  if(location==='KBJC') comment+='\nFull amount reimbursed because KBJC Self Serve';
+  return {cents,total,rate,actual,capped,difference:total-cents,comment};
 }
 let result=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -124,10 +133,10 @@ function update() {
   $('location-result').textContent=location||'—';
   $('receipt-inputs').hidden=!location;
   $('limit').disabled=location!=='OTHER';
-  $('limit-help').textContent=location==='KBJC'?'KBJC is reimbursed in full. This limit applies only to OTHER.':'Reimburse the receipt price or this limit × gallons, whichever is lower.';
-  result=calculate($('gallons').value,$('price').value,$('limit').value,location);
+  $('limit-help').textContent=location==='KBJC'?'KBJC is reimbursed in full. This limit applies only to OTHER.':'Reimburse fuel plus fees or this limit × gallons, whichever is lower.';
+  result=calculate($('gallons').value,$('price').value,$('limit').value,location,$('fee').value);
   const errors=[];
-  for(const [id,decimals,label,positive] of [['gallons',3,'Gallons',true],['price',6,'Price per gallon',false],['limit',2,'Per-gallon limit',false]]) {
+  for(const [id,decimals,label,positive] of [['gallons',3,'Gallons',true],['price',6,'Price per gallon',false],['fee',2,'Card-processing fee',false],['limit',2,'Per-gallon limit',false]]) {
     const field=$(id),value=parseDecimal(field.value,decimals);
     const invalid=!(id==='limit'&&location!=='OTHER')&&(field.value.trim()!==''||id==='limit')&&(value===null||(positive&&value===0n));
     field.setAttribute('aria-invalid',String(invalid));
@@ -159,11 +168,11 @@ async function copy(kind) {
     celebrate($('copy-'+kind));
   } catch { $('feedback').textContent='Copy unavailable in this browser. Select and copy the amount or comment manually.'; }
 }
-for(const id of ['gallons','price','limit']) $(id).addEventListener('input',update);
+for(const id of ['gallons','price','fee','limit']) $(id).addEventListener('input',update);
 document.querySelectorAll('input[name="location"]').forEach(input=>input.addEventListener('change',()=>{update();spring(input.nextElementSibling,[{transform:'scale(.94)'},{transform:'scale(1.05)',offset:.55},{transform:'none'}],400);}));
 for(const kind of ['amount','comment']) $('copy-'+kind).addEventListener('click',()=>copy(kind));
-$('next').addEventListener('click',()=>{ $('gallons').value='';$('price').value='';document.querySelectorAll('input[name="location"]').forEach(input=>input.checked=false);update();$('feedback').textContent='New receipt. Select a location. Per-gallon limit kept.';document.querySelector('input[name="location"]').focus();spring(document.querySelector('.entry'),[{opacity:.5,transform:'translateY(10px)'},{opacity:1,transform:'translateY(-2px)',offset:.7},{transform:'none'}],460); });
-for(const [from,to] of [['gallons','price'],['price','copy-amount']]) $(from).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$(to).focus();}});
+$('next').addEventListener('click',()=>{ $('gallons').value='';$('price').value='';$('fee').value='';document.querySelectorAll('input[name="location"]').forEach(input=>input.checked=false);update();$('feedback').textContent='New receipt. Select a location. Per-gallon limit kept.';document.querySelector('input[name="location"]').focus();spring(document.querySelector('.entry'),[{opacity:.5,transform:'translateY(10px)'},{opacity:1,transform:'translateY(-2px)',offset:.7},{transform:'none'}],460); });
+for(const [from,to] of [['gallons','price'],['price','fee'],['fee','copy-amount']]) $(from).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$(to).focus();}});
 document.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
   if(reducedMotion.matches||!button.animate||button.disabled) return;
   const wave=document.createElement('span');wave.className='click-wave';wave.setAttribute('aria-hidden','true');button.append(wave);

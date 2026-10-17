@@ -23,3 +23,7 @@ Open `index.html` in a browser. No installation or server is required.
 Copy amount returns a number with two decimal places and no dollar sign.
 
 All calculations run locally in your browser.
+
+## Card-processing fees
+
+An optional total card-processing fee can be entered with up to two decimal places. A blank fee is treated as zero. KBJC reimburses fuel plus fees in full. OTHER reimburses the lesser of fuel plus fees or gallons multiplied by the selected cap. Comments include any fee, the receipt total, and the reimbursement amount. Next receipt clears the fee.
