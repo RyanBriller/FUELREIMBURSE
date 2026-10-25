@@ -34,6 +34,12 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 .location input:active+span{background:#e8f5c8}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.location span{transition:background .15s,border-color .15s}.location input:active+span{transform:translateY(1px)}}
+
+#total-editor{display:flex;flex-direction:column;align-items:stretch}
+#total-editor .input-wrap{flex-shrink:0}
+#total-editor .total-actions{display:flex;flex-wrap:wrap;gap:12px;padding-top:24px;padding-bottom:12px}
+#total-editor .total-actions button{margin:0;flex-shrink:0}
+#total-editor #total-error:not(:empty){margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -55,7 +61,7 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <section class="result" aria-label="Reimbursement result">
 <h2 class="eyebrow">Total reimbursement</h2>
 <div style="display:flex;align-items:center;gap:12px"><div id="amount" class="amount">$—</div><button id="edit-total" aria-label="Edit reimbursement total" title="Edit reimbursement total" disabled>✎</button></div>
-<div id="total-editor" hidden style="margin-top:16px"><label for="manual-total">Reimbursement total</label><div class="input-wrap"><span class="prefix">$</span><input id="manual-total" class="with-prefix" type="text" inputmode="decimal" aria-describedby="total-error"></div><p id="total-error" class="error" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="save-total">Apply total</button><button id="cancel-total">Cancel</button><button id="reset-total">Use calculated total</button></div><p class="hint">Receipt changes reset a manual total. OTHER remains subject to the selected per-gallon cap.</p></div>
+<div id="total-editor" hidden style="margin-top:16px"><label for="manual-total">Reimbursement total</label><div class="input-wrap"><span class="prefix">$</span><input id="manual-total" class="with-prefix" type="text" inputmode="decimal" aria-describedby="total-error"></div><p id="total-error" class="error" role="status"></p><div class="total-actions"><button id="save-total">Apply total</button><button id="cancel-total">Cancel</button><button id="reset-total">Use calculated total</button></div><p class="hint">Receipt changes reset a manual total. OTHER remains subject to the selected per-gallon cap.</p></div>
 <p id="status" class="status">Enter gallons and price per gallon to calculate.</p>
 <dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Calculated receipt total</dt><dd id="receipt-total">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Effective reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Not reimbursed</dt><dd id="difference">—</dd></div></dl>
 <label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X.XXX Gallons @ $X.XXX = $X.XX Total" aria-label="Reimbursement comment"></textarea>
