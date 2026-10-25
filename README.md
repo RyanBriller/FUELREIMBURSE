@@ -31,3 +31,7 @@ An optional total card-processing fee can be entered with up to two decimal plac
 ## Faster entry and manual totals
 
 Price per gallon inserts a decimal after the first digit: `725` becomes `7.25`. Gallons retain manual decimal entry. Use the pencil beside the reimbursement total to apply a manual amount. The copied amount, comment, effective rate, and unreimbursed amount update together. OTHER still enforces the selected per-gallon cap. Receipt input changes reset the manual amount; Use calculated total restores the calculated reimbursement.
+
+## Additional fees
+
+Use **Add another fee** below card processing to enter additional fee amounts. Each row can be removed. All fees are included in the receipt total and comment and follow the same rules: full reimbursement for KBJC, or the selected per-gallon cap for OTHER. Next receipt clears all additional fees.
