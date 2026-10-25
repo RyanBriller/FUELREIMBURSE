@@ -27,3 +27,7 @@ All calculations run locally in your browser.
 ## Card-processing fees
 
 An optional total card-processing fee can be entered with up to two decimal places. A blank fee is treated as zero. KBJC reimburses fuel plus fees in full. OTHER reimburses the lesser of fuel plus fees or gallons multiplied by the selected cap. Comments include any fee, the receipt total, and the reimbursement amount. Next receipt clears the fee.
+
+## Faster entry and manual totals
+
+Price per gallon inserts a decimal after the first digit: `725` becomes `7.25`. Gallons retain manual decimal entry. Use the pencil beside the reimbursement total to apply a manual amount. The copied amount, comment, effective rate, and unreimbursed amount update together. OTHER still enforces the selected per-gallon cap. Receipt input changes reset the manual amount; Use calculated total restores the calculated reimbursement.
