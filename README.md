@@ -8,7 +8,7 @@ Open `index.html` in a browser. No installation or server is required.
 
 1. Select **KBJC** or **OTHER** for each receipt.
 2. Enter total gallons with up to three decimal places and price per gallon with up to six decimal places. The receipt total is calculated automatically.
-3. For OTHER, adjust the maximum reimbursement per gallon if needed (default: $7.25).
+3. For OTHER, adjust the maximum reimbursement per gallon if needed (default: $7.00).
 4. Use the sticky buttons at the top to copy the reimbursement amount or comment.
 5. Click **Next receipt** to clear the receipt and location while keeping the per-gallon limit.
 
@@ -35,3 +35,7 @@ Price per gallon inserts a decimal after the first digit: `725` becomes `7.25`. 
 ## Additional fees
 
 Use **Add another fee** below card processing to enter additional fee amounts. Each row can be removed. All fees are included in the receipt total and comment and follow the same rules: full reimbursement for KBJC, or the selected per-gallon cap for OTHER. Next receipt clears all additional fees.
+
+## Price decimal position
+
+Price entry defaults to one digit before the decimal. Use the decimal-position button to switch to two digits for fuel priced at $10 or more per gallon, or switch back. Next receipt restores the one-digit default. The default reimbursement cap is $7.00 per gallon.

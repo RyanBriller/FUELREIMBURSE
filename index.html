@@ -57,10 +57,10 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <fieldset><legend>Choose a location to start</legend><div class="locations"><label class="location"><input type="radio" name="location" value="KBJC" aria-controls="receipt-inputs"><span>KBJC</span></label><label class="location"><input type="radio" name="location" value="OTHER" aria-controls="receipt-inputs"><span>OTHER</span></label></div></fieldset>
 <div id="receipt-inputs" hidden>
 <div class="field"><label for="gallons">Total gallons</label><div class="input-wrap"><input id="gallons" class="with-suffix" type="text" inputmode="decimal" placeholder="0.000" autocomplete="off" aria-describedby="error"><span class="suffix">gal</span></div></div>
-<div class="field"><label for="price">Price per gallon</label><p class="hint" style="margin:0 0 8px">Type digits only: 725 becomes 7.25.</p><div class="input-wrap"><span class="prefix">$</span><input id="price" class="with-prefix with-suffix" type="text" inputmode="decimal" placeholder="0.000000" autocomplete="off" aria-describedby="error"><span class="suffix">/ gal</span></div></div>
+<div class="field"><label for="price">Price per gallon</label><p id="price-hint" class="hint" style="margin:0 0 8px">Type digits only: 700 becomes 7.00.</p><button id="price-decimal" type="button" aria-pressed="false" aria-controls="price" style="margin-bottom:12px">Move decimal right · $10+</button><div class="input-wrap"><span class="prefix">$</span><input id="price" class="with-prefix with-suffix" type="text" inputmode="decimal" placeholder="0.000000" autocomplete="off" aria-describedby="error"><span class="suffix">/ gal</span></div></div>
 <div class="field"><label for="fee">Card-processing fee <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><span class="prefix">$</span><input id="fee" class="with-prefix" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="fee-help error"></div><p id="fee-help" class="hint">Enter the total fee, not a per-gallon fee. OTHER remains subject to the per-gallon reimbursement limit.</p></div>
 <div id="extra-fees"></div><button id="add-fee" type="button" style="margin-bottom:18px">+ Add another fee</button>
-<div class="limit"><label for="limit">Max reimbursement per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="limit" class="with-prefix with-suffix" type="text" inputmode="decimal" value="7.25" autocomplete="off" aria-describedby="limit-help error"><span class="suffix">/ gal</span></div><p id="limit-help" class="hint">KBJC is reimbursed in full. This limit applies only to OTHER.</p></div>
+<div class="limit"><label for="limit">Max reimbursement per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="limit" class="with-prefix with-suffix" type="text" inputmode="decimal" value="7.00" autocomplete="off" aria-describedby="limit-help error"><span class="suffix">/ gal</span></div><p id="limit-help" class="hint">KBJC is reimbursed in full. This limit applies only to OTHER.</p></div>
 <p id="error" class="error" role="status"></p>
 </div>
 </section>
@@ -116,10 +116,11 @@ function calculate(gallons,price,limit,location,fee='') {
 }
 let result=null;
 let manualCents=null;
+let priceWholeDigits=1;
 function formatPriceDigits(value) {
   if(!/^\d*\.?\d*$/.test(value)) return value;
   const digits=value.replace('.','');
-  return digits.length>1?digits[0]+'.'+digits.slice(1):digits;
+  return digits.length>priceWholeDigits?digits.slice(0,priceWholeDigits)+'.'+digits.slice(priceWholeDigits):digits;
 }
 function adjustedResult(base,amount,gallons,price,fee,location) {
   const g=parseDecimal(gallons,3);
@@ -232,18 +233,28 @@ async function copy(kind) {
     celebrate($('copy-'+kind));
   } catch { $('feedback').textContent='Copy unavailable in this browser. Select and copy the amount or comment manually.'; }
 }
+function updatePriceMode() {
+  $('price-decimal').setAttribute('aria-pressed',String(priceWholeDigits===2));
+  $('price-decimal').textContent=priceWholeDigits===1?'Move decimal right · $10+':'Move decimal left · under $10';
+  $('price-hint').textContent=priceWholeDigits===1?'Type digits only: 700 becomes 7.00.':'Two digits before the decimal: 1000 becomes 10.00.';
+}
+$('price-decimal').addEventListener('click',()=>{
+  priceWholeDigits=priceWholeDigits===1?2:1;
+  $('price').value=formatPriceDigits($('price').value);
+  updatePriceMode();clearManualTotal();update();$('price').focus();
+});
 for(const id of ['gallons','price','fee','limit']) $(id).addEventListener('input',event=>{
   if(id==='price') {
     const input=event.currentTarget,old=input.value,pos=input.selectionStart;
     const digitCount=old.slice(0,pos).replace(/\D/g,'').length;
     const formatted=formatPriceDigits(old);
-    if(formatted!==old){input.value=formatted;const caret=digitCount+(digitCount>1?1:0);input.setSelectionRange(caret,caret);}
+    if(formatted!==old){input.value=formatted;const caret=digitCount+(digitCount>priceWholeDigits?1:0);input.setSelectionRange(caret,caret);}
   }
   clearManualTotal();update();
 });
 document.querySelectorAll('input[name="location"]').forEach(input=>input.addEventListener('change',()=>{clearManualTotal();update();spring(input.nextElementSibling,[{transform:'scale(.94)'},{transform:'scale(1.05)',offset:.55},{transform:'none'}],400);}));
 for(const kind of ['amount','comment']) $('copy-'+kind).addEventListener('click',()=>copy(kind));
-$('next').addEventListener('click',()=>{clearManualTotal(); $('gallons').value='';$('price').value='';$('fee').value='';$('extra-fees').replaceChildren();document.querySelectorAll('input[name="location"]').forEach(input=>input.checked=false);update();$('feedback').textContent='New receipt. Select a location. Per-gallon limit kept.';document.querySelector('input[name="location"]').focus();spring(document.querySelector('.entry'),[{opacity:.5,transform:'translateY(10px)'},{opacity:1,transform:'translateY(-2px)',offset:.7},{transform:'none'}],460); });
+$('next').addEventListener('click',()=>{priceWholeDigits=1;updatePriceMode();clearManualTotal(); $('gallons').value='';$('price').value='';$('fee').value='';$('extra-fees').replaceChildren();document.querySelectorAll('input[name="location"]').forEach(input=>input.checked=false);update();$('feedback').textContent='New receipt. Select a location. Per-gallon limit kept.';document.querySelector('input[name="location"]').focus();spring(document.querySelector('.entry'),[{opacity:.5,transform:'translateY(10px)'},{opacity:1,transform:'translateY(-2px)',offset:.7},{transform:'none'}],460); });
 for(const [from,to] of [['gallons','price'],['price','fee'],['fee','copy-amount']]) $(from).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$(to).focus();}});
 document.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
   if(reducedMotion.matches||!button.animate||button.disabled) return;
