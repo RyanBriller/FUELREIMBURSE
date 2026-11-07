@@ -39,3 +39,5 @@ Use **Add another fee** below card processing to enter additional fee amounts. E
 ## Price decimal position
 
 Price entry defaults to one digit before the decimal. Use the decimal-position button to switch to two digits for fuel priced at $10 or more per gallon, or switch back. Next receipt restores the one-digit default. The default reimbursement cap is $7.00 per gallon.
+
+Press Tab after entering a valid card-processing or additional fee amount to focus the next fee, creating one if needed. Tab from an empty or invalid fee and Shift+Tab retain normal keyboard navigation.

@@ -58,7 +58,7 @@ input[type=text],textarea{transition:border-color .2s,background .2s,box-shadow 
 <div id="receipt-inputs" hidden>
 <div class="field"><label for="gallons">Total gallons</label><div class="input-wrap"><input id="gallons" class="with-suffix" type="text" inputmode="decimal" placeholder="0.000" autocomplete="off" aria-describedby="error"><span class="suffix">gal</span></div></div>
 <div class="field"><label for="price">Price per gallon</label><p id="price-hint" class="hint" style="margin:0 0 8px">Type digits only: 700 becomes 7.00.</p><button id="price-decimal" type="button" aria-pressed="false" aria-controls="price" style="margin-bottom:12px">Move decimal right · $10+</button><div class="input-wrap"><span class="prefix">$</span><input id="price" class="with-prefix with-suffix" type="text" inputmode="decimal" placeholder="0.000000" autocomplete="off" aria-describedby="error"><span class="suffix">/ gal</span></div></div>
-<div class="field"><label for="fee">Card-processing fee <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><span class="prefix">$</span><input id="fee" class="with-prefix" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="fee-help error"></div><p id="fee-help" class="hint">Enter the total fee, not a per-gallon fee. OTHER remains subject to the per-gallon reimbursement limit.</p></div>
+<div class="field"><label for="fee">Card-processing fee <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><span class="prefix">$</span><input id="fee" class="with-prefix" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="fee-help error"></div><p id="fee-help" class="hint">Enter the total fee, not a per-gallon fee. Press Tab after an amount to add the next fee. Leave it blank and press Tab to continue. OTHER remains subject to the per-gallon reimbursement limit.</p></div>
 <div id="extra-fees"></div><button id="add-fee" type="button" style="margin-bottom:18px">+ Add another fee</button>
 <div class="limit"><label for="limit">Max reimbursement per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="limit" class="with-prefix with-suffix" type="text" inputmode="decimal" value="7.00" autocomplete="off" aria-describedby="limit-help error"><span class="suffix">/ gal</span></div><p id="limit-help" class="hint">KBJC is reimbursed in full. This limit applies only to OTHER.</p></div>
 <p id="error" class="error" role="status"></p>
@@ -165,6 +165,18 @@ function collectFees() {
   for(const item of items){const amount=item.value.trim()===''?0n:parseDecimal(item.value,2);if(amount===null)return null;cents+=amount;if(amount>0n)parts.push(money(amount)+' '+item.name);}
   return {value:money(cents).slice(1),cents,description:parts.join(' + ')};
 }
+function advanceFeeOnTab(event) {
+  const input=event.target;
+  if(event.key!=='Tab'||event.shiftKey||event.ctrlKey||event.altKey||event.metaKey) return;
+  if(input.id!=='fee'&&!input.classList.contains('fee-amount')) return;
+  if(input.value.trim()===''||parseDecimal(input.value,2)===null) return;
+  const fields=[$('fee'),...document.querySelectorAll('.fee-amount')];
+  const next=fields[fields.indexOf(input)+1];
+  event.preventDefault();
+  if(next) next.focus();
+  else $('add-fee').click();
+}
+$('receipt-inputs').addEventListener('keydown',advanceFeeOnTab);
 $('add-fee').addEventListener('click',()=>{
   const id=++feeSequence,row=document.createElement('div');row.className='extra-fee';
   row.innerHTML=`<div class="fee-heading"><strong>Additional fee</strong><button type="button" aria-label="Remove additional fee ${id}">Remove</button></div><label for="fee-amount-${id}">Fee amount</label><div class="input-wrap"><span class="prefix">$</span><input class="fee-amount with-prefix" id="fee-amount-${id}" type="text" inputmode="decimal" placeholder="0.00" aria-describedby="error"></div>`;
