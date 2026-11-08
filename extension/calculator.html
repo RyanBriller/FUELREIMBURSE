@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuel reimbursement</title>
+<meta name="description" content="Calculate and copy fuel reimbursements with an adjustable per-gallon limit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141714'/%3E%3Ctext x='8' y='24' fill='%23c3f53c' font-size='24' font-family='Arial' font-weight='bold'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+<main>
+<div class="buttons" role="group" aria-label="Copy reimbursement"><div class="brand">Fuel<span> / reimbursement</span></div><button id="fill-fsp" disabled>Fill FSP</button><button id="copy-amount" disabled>Copy amount</button><button id="copy-comment" disabled>Copy comment</button></div>
+<p id="fill-status" role="status" aria-live="polite" style="position:sticky;top:76px;z-index:11;background:#f1fbd9;padding:12px;border-radius:8px" hidden></p><header><h1>Fuel reimbursement</h1></header>
+<div class="layout">
+<section class="entry" aria-label="Receipt details">
+<h2 class="eyebrow">Receipt details</h2>
+<fieldset><legend>Choose a location to start</legend><div class="locations"><label class="location"><input type="radio" name="location" value="KBJC" aria-controls="receipt-inputs"><span>KBJC</span></label><label class="location"><input type="radio" name="location" value="OTHER" aria-controls="receipt-inputs"><span>OTHER</span></label></div></fieldset>
+<div id="receipt-inputs" hidden>
+<div class="field"><label for="gallons">Total gallons</label><div class="input-wrap"><input id="gallons" class="with-suffix" type="text" inputmode="decimal" placeholder="0.000" autocomplete="off" aria-describedby="error"><span class="suffix">gal</span></div></div>
+<div class="field"><label for="price">Price per gallon</label><p id="price-hint" class="hint" style="margin:0 0 8px">Type digits only: 700 becomes 7.00.</p><button id="price-decimal" type="button" aria-pressed="false" aria-controls="price" style="margin-bottom:12px">Move decimal right · $10+</button><div class="input-wrap"><span class="prefix">$</span><input id="price" class="with-prefix with-suffix" type="text" inputmode="decimal" placeholder="0.000000" autocomplete="off" aria-describedby="error"><span class="suffix">/ gal</span></div></div>
+<div class="field"><label for="fee">Card-processing fee <span style="font-weight:400;color:var(--muted)">(optional)</span></label><div class="input-wrap"><span class="prefix">$</span><input id="fee" class="with-prefix" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="fee-help error"></div><p id="fee-help" class="hint">Enter the total fee, not a per-gallon fee. Press Tab after an amount to add the next fee. Leave it blank and press Tab to continue. OTHER remains subject to the per-gallon reimbursement limit.</p></div>
+<div id="extra-fees"></div><button id="add-fee" type="button" style="margin-bottom:18px">+ Add another fee</button>
+<div class="limit"><label for="limit">Max reimbursement per gallon</label><div class="input-wrap"><span class="prefix">$</span><input id="limit" class="with-prefix with-suffix" type="text" inputmode="decimal" value="7.00" autocomplete="off" aria-describedby="limit-help error"><span class="suffix">/ gal</span></div><p id="limit-help" class="hint">KBJC is reimbursed in full. This limit applies only to OTHER.</p></div>
+<p id="error" class="error" role="status"></p>
+</div>
+</section>
+<section class="result" aria-label="Reimbursement result">
+<h2 class="eyebrow">Total reimbursement</h2>
+<div style="display:flex;align-items:center;gap:12px"><div id="amount" class="amount">$—</div><button id="edit-total" aria-label="Edit reimbursement total" title="Edit reimbursement total" disabled>✎</button></div>
+<div id="total-editor" hidden style="margin-top:16px"><label for="manual-total">Reimbursement total</label><div class="input-wrap"><span class="prefix">$</span><input id="manual-total" class="with-prefix" type="text" inputmode="decimal" aria-describedby="total-error"></div><p id="total-error" class="error" role="status"></p><div class="total-actions"><button id="save-total">Apply total</button><button id="cancel-total">Cancel</button><button id="reset-total">Use calculated total</button></div><p class="hint">Receipt changes reset a manual total. OTHER remains subject to the selected per-gallon cap.</p></div>
+<p id="status" class="status">Enter gallons and price per gallon to calculate.</p>
+<dl class="breakdown"><div class="row"><dt>Location</dt><dd id="location-result">—</dd></div><div class="row"><dt>Calculated receipt total</dt><dd id="receipt-total">—</dd></div><div class="row"><dt>Receipt rate / gal</dt><dd id="actual-rate">—</dd></div><div class="row"><dt>Effective reimbursed rate / gal</dt><dd id="paid-rate">—</dd></div><div class="row"><dt>Not reimbursed</dt><dd id="difference">—</dd></div></dl>
+<label for="comment">Reimbursement comment</label><textarea id="comment" readonly placeholder="X.XXX Gallons @ $X.XXX = $X.XX Total" aria-label="Reimbursement comment"></textarea>
+
+</section>
+</div>
+<footer><p id="feedback" class="feedback" role="status" aria-live="polite">Ready for your first receipt.</p><button id="next">Next receipt</button></footer>
+<p class="note">KBJC: full receipt amount. OTHER: fuel plus fees or limit × gallons, whichever is lower. Totals are rounded to the nearest cent; per-gallon rates retain up to six decimals.</p>
+</main>
+<script src="calculator.js"></script>
+</body>
+</html>
