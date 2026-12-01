@@ -14,9 +14,14 @@ function rateMoney(micros) {
   const fraction=(micros%1000000n).toString().padStart(6,'0').replace(/0+$/,'').padEnd(3,'0');
   return '$'+(micros/1000000n).toString()+'.'+fraction;
 }
+const OTHER_MAX_CENTS=600n;
+function effectiveOtherLimit(raw) {
+  const cents=parseDecimal(raw,2);
+  return cents===null?null:cents>OTHER_MAX_CENTS?OTHER_MAX_CENTS:cents;
+}
 function calculate(gallons,price,limit,location,fee='') {
   if(location!=='KBJC'&&location!=='OTHER') return null;
-  const g=parseDecimal(gallons,3), p=parseDecimal(price,6), capCents=parseDecimal(limit,2);
+  const g=parseDecimal(gallons,3), p=parseDecimal(price,6), capCents=effectiveOtherLimit(limit);
   const feeCents=fee.trim()===''?0n:parseDecimal(fee,2);
   const cap=capCents===null?null:capCents*10000n;
   if(g===null||g<=0n||p===null||feeCents===null||(location!=='KBJC'&&cap===null)) return null;
@@ -110,7 +115,7 @@ function update() {
   $('location-result').textContent=location||'—';
   $('receipt-inputs').hidden=!location;
   $('limit').disabled=location!=='OTHER';
-  $('limit-help').textContent=location==='KBJC'?'KBJC is reimbursed in full. This limit applies only to OTHER.':'Reimburse fuel plus fees or this limit × gallons, whichever is lower.';
+  $('limit-help').textContent=location==='KBJC'?'KBJC is reimbursed in full. This limit applies only to OTHER.':'OTHER is capped at $6.00 per gallon. Enter a lower limit if needed.';
   const fees=collectFees();
   result=fees?calculate($('gallons').value,$('price').value,$('limit').value,location,fees.value):null;
   const errors=[];
@@ -146,7 +151,7 @@ $('save-total').addEventListener('click',()=>{
   const location=document.querySelector('input[name="location"]:checked')?.value;
   if(!result)return;
   if(location==='OTHER'){
-    const maximum=(parseDecimal($('gallons').value,3)*parseDecimal($('limit').value,2)+500n)/1000n;
+    const maximum=(parseDecimal($('gallons').value,3)*effectiveOtherLimit($('limit').value)+500n)/1000n;
     if(amount>maximum){$('total-error').textContent='The maximum reimbursement is '+money(maximum)+' at the selected per-gallon limit.';return;}
   }
   manualCents=amount;$('total-editor').hidden=true;update();$('edit-total').focus();
@@ -175,6 +180,14 @@ $('price-decimal').addEventListener('click',()=>{
   priceWholeDigits=priceWholeDigits===1?2:1;
   $('price').value=formatPriceDigits($('price').value);
   updatePriceMode();clearManualTotal();update();$('price').focus();
+});
+$('limit').addEventListener('change',()=>{
+  const field=$('limit');
+  const entered=parseDecimal(field.value,2);
+  if(entered!==null&&entered>OTHER_MAX_CENTS){
+    field.value=money(OTHER_MAX_CENTS).slice(1);
+    update();
+  }
 });
 for(const id of ['gallons','price','fee','limit']) $(id).addEventListener('input',event=>{
   if(id==='price') {

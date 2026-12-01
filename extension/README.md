@@ -12,7 +12,7 @@ The calculator floats on the right. Minimize keeps entered data; Expand restores
 
 Use Copy amount and Copy comment, then paste into FSP. On https://app.flightschedulepro.com, click Fill FSP to populate the visible reimbursement amount and comment fields. It checks for a single editable form and a comment no longer than 250 characters. It never submits the form. Review values before submitting. It does not send receipt data to a server. It uses temporary active-tab access when clicked, scripting to add the panel, and clipboard-write for the copy buttons. No automatic access to all websites is requested.
 
-All current calculator rules are included: $7.00 default cap for OTHER, full reimbursement for KBJC, additional fees, price decimal toggle, manual total editing, and Tab-to-add-fee.
+All current calculator rules are included: $6.00 maximum cap for OTHER (adjustable only downward), full reimbursement for KBJC, additional fees, price decimal toggle, manual total editing, and Tab-to-add-fee.
 
 After updating these files, click Reload on the extension's card and refresh FSP. Keep the original standalone index.html; it remains usable separately.
 
