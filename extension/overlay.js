@@ -1,4 +1,4 @@
-function fillFspFields(message) {
+async function fillFspFields(message) {
   const fail=message=>({ok:false,message});
   if(location.origin!=='https://app.flightschedulepro.com')return fail('Fill FSP only works on app.flightschedulepro.com.');
   if(typeof message.amount!=='string'||!/^\d{1,12}\.\d{2}$/.test(message.amount)||typeof message.comment!=='string')return fail('Invalid reimbursement values. Nothing was filled.');
@@ -25,12 +25,65 @@ function fillFspFields(message) {
   try {
     setAmount.call(amount,message.amount);setNote.call(note,message.comment);notify(amount);notify(note);
     if(amount.value!==message.amount||note.value!==message.comment)throw new Error('Values were changed by the form');
-    return {ok:true,message:'Amount and comment filled in FSP. Review them before submitting.'};
+    const aircraftStatus=await fillFspAircraft(note,scope,visible);
+    return {ok:true,message:'Amount and comment filled in FSP. '+aircraftStatus+' Review before submitting.'};
   } catch {
     setAmount.call(amount,previous[0]);setNote.call(note,previous[1]);notify(amount);notify(note);
     return fail('FSP did not accept the values. Previous field values restored; please fill manually.');
   }
 }
+// Select an actual autocomplete option so Angular receives the aircraft object.
+async function fillFspAircraft(note,scope,visible) {
+  const manual='Select the aircraft manually.';
+  const pickers=[...scope.querySelectorAll('input[data-cy="fuel-reimbursement-aircraft-picker"]')].filter(visible);
+  if(pickers.length!==1)return manual;
+  const input=pickers[0];
+  if(input.disabled||input.readOnly)return manual;
+  // Keep any choice or text the user has already entered.
+  if(input.value.trim())return 'Aircraft left unchanged; confirm its selection.';
+  const card=note.closest('section.fsp-detail-card');
+  if(!card)return manual;
+  const tails=[...new Set([...card.querySelectorAll('td.cdk-column-item strong')]
+    .filter(visible).map(element=>element.textContent.trim().match(/^(N[1-9][0-9]{0,4}[A-HJ-NP-Z]{0,2})\s+Rental\b/i)?.[1]?.toUpperCase()).filter(Boolean))];
+  if(tails.length!==1)return 'Could not identify one invoice aircraft. '+manual;
+  const tail=tails[0];
+  const doc=input.ownerDocument;
+  const view=doc.defaultView;
+  const setter=Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype,'value').set;
+  const matchesTail=text=>text.toUpperCase().split(/[^A-Z0-9]+/).includes(tail);
+  let clicked=false;
+  try {
+    input.focus();input.click();
+    setter.call(input,tail);input.dispatchEvent(new view.Event('input',{bubbles:true}));
+    const deadline=Date.now()+2500;
+    while(Date.now()<deadline){
+      if(!input.isConnected||input.value!==tail)return 'Aircraft entry changed; '+manual;
+      const panelId=input.getAttribute('aria-controls')||input.getAttribute('aria-owns');
+      const panel=panelId&&doc.getElementById(panelId);
+      const options=panel?[...panel.querySelectorAll('[role="option"]')].filter(option=>visible(option)&&option.getAttribute('aria-disabled')!=='true'&&matchesTail(option.textContent)):[];
+      if(options.length>1)return 'More than one aircraft matches '+tail+'. '+manual;
+      if(options.length===1){
+        options[0].click();clicked=true;
+        await new Promise(resolve=>setTimeout(resolve,150));
+        const picker=input.closest('fsp-aircraft-picker');
+        if(input.isConnected&&matchesTail(input.value)&&input.getAttribute('aria-expanded')!=='true'&&picker&&!picker.classList.contains('ng-invalid'))return 'Aircraft '+tail+' selected.';
+        return 'Aircraft '+tail+' needs confirmation in FSP. '+manual;
+      }
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    return 'No matching aircraft option appeared for '+tail+'. '+manual;
+  } catch {
+    return 'Could not select the aircraft. '+manual;
+  } finally {
+    // Remove an unsuccessful search, but never erase a choice or user edit.
+    if(!clicked&&input.isConnected&&input.value===tail){
+      setter.call(input,'');input.dispatchEvent(new view.Event('input',{bubbles:true}));
+      input.dispatchEvent(new view.KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}));
+      input.blur();
+    }
+  }
+}
+
 (() => {
   const key='__fuelReimbursementOverlayV1';
   if(globalThis[key]?.host.isConnected){globalThis[key].toggle();return;}
@@ -50,10 +103,10 @@ function fillFspFields(message) {
   function toggle(){collapsed=!collapsed;frame.hidden=collapsed;frame.style.display=collapsed?'none':'';host.style.setProperty('height',collapsed?'58px':'calc(100vh - 32px)','important');minimize.textContent=collapsed?'Expand':'Minimize';minimize.setAttribute('aria-expanded',String(!collapsed));}
   minimize.addEventListener('click',toggle);
   close.addEventListener('click',()=>{window.removeEventListener('message',onFill);host.remove();delete globalThis[key];});
-  function onFill(event){
+  async function onFill(event){
     if(event.source!==frame.contentWindow||event.origin!=='chrome-extension://'+chrome.runtime.id||event.data?.type!=='fuel-fill-direct'||event.ports.length!==1)return;
     const port=event.ports[0];
-    try{port.postMessage(fillFspFields(event.data));}catch(error){port.postMessage({ok:false,message:'Could not fill FSP: '+error.message});}
+    try{port.postMessage(await fillFspFields(event.data));}catch(error){port.postMessage({ok:false,message:'Could not fill FSP: '+error.message});}
     finally{port.close();}
   }
   window.addEventListener('message',onFill);

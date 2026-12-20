@@ -17,3 +17,7 @@ All current calculator rules are included: $6.00 maximum cap for OTHER (adjustab
 After updating these files, click Reload on the extension's card and refresh FSP. Keep the original standalone index.html; it remains usable separately.
 
 Autofill uses the field selectors supplied by the user. Live FSP/Angular acceptance has not yet been verified; test on an unsubmitted reimbursement form. A site that blocks extension frames may prevent the overlay from loading.
+
+
+### Aircraft selection
+Fill FSP also reads the aircraft from the visible invoice's Rental line and selects the matching reimbursement autocomplete option. Existing aircraft entries are left unchanged. If the invoice has multiple aircraft, the picker is unavailable, or no unique option appears, amount and comment still fill and the status asks you to select the aircraft manually. Review all fields before saving. Nothing is submitted automatically.
